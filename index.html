@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>每日一句 | 联网名言生成器</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            text-align: center;
+        }
+        h1 {
+            color: #333;
+            font-size: 28px;
+            margin-bottom: 30px;
+            font-weight: 600;
+        }
+        .quote-box {
+            background: #f8f9fa;
+            border-left: 4px solid #667eea;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            min-height: 120px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        #quote-text {
+            font-size: 20px;
+            color: #2c3e50;
+            line-height: 1.6;
+            margin-bottom: 15px;
+            font-style: italic;
+        }
+        #quote-author {
+            font-size: 16px;
+            color: #7f8c8d;
+            text-align: right;
+        }
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 14px 32px;
+            font-size: 16px;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+        button:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6); }
+        button:active { transform: translateY(0); }
+        .loading { color: #667eea; font-style: normal; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>每日一句 · 联网名言</h1>
+        <div class="quote-box">
+            <p id="quote-text" class="loading">正在加载名言...</p>
+            <p id="quote-author"></p>
+        </div>
+        <button onclick="getRandomQuote()">换一句</button>
+    </div>
+
+    <script>
+        // 页面加载完成后自动获取第一句
+        window.onload = getRandomQuote;
+
+        // 联网获取随机名言
+        function getRandomQuote() {
+            // 1. 显示加载状态
+            const quoteText = document.getElementById('quote-text');
+            const quoteAuthor = document.getElementById('quote-author');
+            quoteText.textContent = "正在联网加载...";
+            quoteText.className = "loading";
+            quoteAuthor.textContent = "";
+
+            // 2. 调用公共名言 API（无需密钥，稳定可用）
+            fetch('https://api.quotable.io/random')
+                .then(response => {
+                    if (!response.ok) throw new Error("网络请求失败");
+                    return response.json();
+                })
+                .then(data => {
+                    // 3. 渲染到页面（data.content=名言，data.author=作者）
+                    quoteText.textContent = data.content;
+                    quoteText.className = ""; // 去掉加载样式
+                    quoteAuthor.textContent = "— " + data.author;
+                })
+                .catch(error => {
+                    // 4. 网络异常时的备用方案
+                    quoteText.textContent = "网络有点慢，点击再试一次吧！";
+                    quoteText.className = "";
+                    console.log("错误信息：", error);
+                });
+        }
+    </script>
+</body>
+</html>
