@@ -1,116 +1,343 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>每日一句 | 联网名言生成器</title>
-    <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body {
-            font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
-        }
-        .container {
-            background: rgba(255, 255, 255, 0.95);
-            border-radius: 20px;
-            padding: 40px;
-            max-width: 600px;
-            width: 100%;
-            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
-            text-align: center;
-        }
-        h1 {
-            color: #333;
-            font-size: 28px;
-            margin-bottom: 30px;
-            font-weight: 600;
-        }
-        .quote-box {
-            background: #f8f9fa;
-            border-left: 4px solid #667eea;
-            padding: 25px;
-            border-radius: 10px;
-            margin-bottom: 30px;
-            min-height: 120px;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-        }
-        #quote-text {
-            font-size: 20px;
-            color: #2c3e50;
-            line-height: 1.6;
-            margin-bottom: 15px;
-            font-style: italic;
-        }
-        #quote-author {
-            font-size: 16px;
-            color: #7f8c8d;
-            text-align: right;
-        }
-        button {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            border: none;
-            padding: 14px 32px;
-            font-size: 16px;
-            border-radius: 50px;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
-        }
-        button:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6); }
-        button:active { transform: translateY(0); }
-        .loading { color: #667eea; font-style: normal; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Global Quotes · 世界名言</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:"PingFang SC","Microsoft YaHei",sans-serif;background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+.container{background:rgba(255,255,255,0.95);border-radius:20px;padding:40px;max-width:800px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,0.3);text-align:center}
+h1{color:#333;font-size:28px;margin-bottom:30px}
+.quote-box{background:#f8f9fa;border-left:4px solid #667eea;padding:25px;border-radius:10px;margin-bottom:30px;min-height:140px;display:flex;flex-direction:column;justify-content:center}
+#quote-text{font-size:20px;color:#2c3e50;line-height:1.6;margin-bottom:15px;font-style:italic}
+#quote-author{font-size:16px;color:#7f8c8d;text-align:right}
+button{background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);color:white;border:none;padding:14px 32px;font-size:16px;border-radius:50px;cursor:pointer;transition:all .3s ease}
+button:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(102,126,234,0.4)}
+.lang-switch{margin-top:20px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.lang-btn{background:#f1f1f1;color:#333;padding:6px 12px;border-radius:20px;cursor:pointer;font-size:13px}
+.lang-btn.active{background:#667eea;color:white}
+</style>
 </head>
 <body>
-    <div class="container">
-        <h1>每日一句 · 联网名言</h1>
-        <div class="quote-box">
-            <p id="quote-text" class="loading">正在加载名言...</p>
-            <p id="quote-author"></p>
-        </div>
-        <button onclick="getRandomQuote()">换一句</button>
-    </div>
+<div class="container">
+<h1 id="page-title">世界名言 · 各国智慧</h1>
+<div class="quote-box">
+<p id="quote-text">正在加载本地名言…</p>
+<p id="quote-author"></p>
+</div>
+<button id="generate-btn" onclick="generateQuote()">换一句</button>
+<div class="lang-switch">
+<span class="lang-btn active" onclick="switchLang('zh')">中文</span>
+<span class="lang-btn" onclick="switchLang('en')">English</span>
+<span class="lang-btn" onclick="switchLang('fr')">Français</span>
+<span class="lang-btn" onclick="switchLang('es')">Español</span>
+<span class="lang-btn" onclick="switchLang('de')">Deutsch</span>
+<span class="lang-btn" onclick="switchLang('ja')">日本語</span>
+<span class="lang-btn" onclick="switchLang('ko')">한국어</span>
+<span class="lang-btn" onclick="switchLang('ru')">Русский</span>
+<span class="lang-btn" onclick="switchLang('pt')">Português</span>
+<span class="lang-btn" onclick="switchLang('ar')">العربية</span>
+</div>
+</div>
 
-    <script>
-        // 页面加载完成后自动获取第一句
-        window.onload = getRandomQuote;
+<script>
+const i18n = {
+  zh: { pageTitle: "世界名言 · 各国智慧", btnText: "换一句" },
+  en: { pageTitle: "Global Quotes · Wisdom of Nations", btnText: "New Quote" },
+  fr: { pageTitle: "Citations Mondiales · Sagesse des Nations", btnText: "Nouvelle citation" },
+  es: { pageTitle: "Citas Mundiales · Sabiduría de las Naciones", btnText: "Nueva frase" },
+  de: { pageTitle: "Weltzitate · Weisheit der Nationen", btnText: "Neues Zitat" },
+  ja: { pageTitle: "世界の名言・各国の英知", btnText: "次の名言" },
+  ko: { pageTitle: "세계 명언 · 각국의 지혜", btnText: "다음 명언" },
+  ru: { pageTitle: "Цитаты мира · Мудрость народов", btnText: "Новая цитата" },
+  pt: { pageTitle: "Citações Globais · Sabedoria das Nações", btnText: "Nova citação" },
+  ar: { pageTitle: "أقتباسات عالمية · حكمة الأمم", btnText: "اقتباس جديد" }
+}
 
-        // 联网获取随机名言
-        function getRandomQuote() {
-            // 1. 显示加载状态
-            const quoteText = document.getElementById('quote-text');
-            const quoteAuthor = document.getElementById('quote-author');
-            quoteText.textContent = "正在联网加载...";
-            quoteText.className = "loading";
-            quoteAuthor.textContent = "";
+const quotes = {
+  // 中国 20 条
+  zh: [
+    { text: "学而时习之，不亦说乎？", author: "孔子" },
+    { text: "天行健，君子以自强不息。", author: "《周易》" },
+    { text: "为中华之崛起而读书。", author: "周恩来" },
+    { text: "先天下之忧而忧，后天下之乐而乐。", author: "范仲淹" },
+    { text: "人生自古谁无死，留取丹心照汗青。", author: "文天祥" },
+    { text: "横眉冷对千夫指，俯首甘为孺子牛。", author: "鲁迅" },
+    { text: "世上本没有路，走的人多了，也便成了路。", author: "鲁迅" },
+    { text: "非淡泊无以明志，非宁静无以致远。", author: "诸葛亮" },
+    { text: "老吾老，以及人之老；幼吾幼，以及人之幼。", author: "孟子" },
+    { text: "不以规矩，不能成方圆。", author: "孟子" },
+    { text: "己所不欲，勿施于人。", author: "孔子" },
+    { text: "温故而知新，可以为师矣。", author: "孔子" },
+    { text: "富贵不能淫，贫贱不能移，威武不能屈。", author: "孟子" },
+    { text: "路漫漫其修远兮，吾将上下而求索。", author: "屈原" },
+    { text: "少壮不努力，老大徒伤悲。", author: "《长歌行》" },
+    { text: "海内存知己，天涯若比邻。", author: "王勃" },
+    { text: "天生我材必有用，千金散尽还复来。", author: "李白" },
+    { text: "长风破浪会有时，直挂云帆济沧海。", author: "李白" },
+    { text: "会当凌绝顶，一览众山小。", author: "杜甫" },
+    { text: "春蚕到死丝方尽，蜡炬成灰泪始干。", author: "李商隐" }
+  ],
 
-            // 2. 调用公共名言 API（无需密钥，稳定可用）
-            fetch('https://api.quotable.io/random')
-                .then(response => {
-                    if (!response.ok) throw new Error("网络请求失败");
-                    return response.json();
-                })
-                .then(data => {
-                    // 3. 渲染到页面（data.content=名言，data.author=作者）
-                    quoteText.textContent = data.content;
-                    quoteText.className = ""; // 去掉加载样式
-                    quoteAuthor.textContent = "— " + data.author;
-                })
-                .catch(error => {
-                    // 4. 网络异常时的备用方案
-                    quoteText.textContent = "网络有点慢，点击再试一次吧！";
-                    quoteText.className = "";
-                    console.log("错误信息：", error);
-                });
-        }
-    </script>
+  // 英国 20 条
+  en: [
+    { text: "Knowledge is power.", author: "Francis Bacon" },
+    { text: "To be, or not to be, that is the question.", author: "William Shakespeare" },
+    { text: "All the world's a stage.", author: "William Shakespeare" },
+    { text: "Courage is grace under pressure.", author: "Ernest Hemingway" },
+    { text: "Success is not final, failure is not fatal.", author: "Winston Churchill" },
+    { text: "If you're going through hell, keep going.", author: "Winston Churchill" },
+    { text: "The only way to do great work is to love what you do.", author: "Steve Jobs" },
+    { text: "Stay hungry, stay foolish.", author: "Steve Jobs" },
+    { text: "Life is what happens when you're busy making other plans.", author: "John Lennon" },
+    { text: "The future belongs to those who believe in the beauty of their dreams.", author: "Eleanor Roosevelt" },
+    { text: "What doesn't kill you makes you stronger.", author: "Friedrich Nietzsche" },
+    { text: "The greatest glory is in rising every time we fall.", author: "Nelson Mandela" },
+    { text: "It does not matter how slowly you go as long as you do not stop.", author: "Confucius" },
+    { text: "You miss 100% of the shots you don't take.", author: "Wayne Gretzky" },
+    { text: "Believe you can and you're halfway there.", author: "Theodore Roosevelt" },
+    { text: "The only limit to our realization is our doubts of today.", author: "Franklin D. Roosevelt" },
+    { text: "Be the change you wish to see in the world.", author: "Mahatma Gandhi" },
+    { text: "In the middle of difficulty lies opportunity.", author: "Albert Einstein" },
+    { text: "Life is either a daring adventure or nothing at all.", author: "Helen Keller" },
+    { text: "The best time to plant a tree was 20 years ago. The second best is now.", author: "Chinese Proverb" }
+  ],
+
+  // 法国 20 条
+  fr: [
+    { text: "Je pense, donc je suis.", author: "René Descartes" },
+    { text: "Le courage n'est pas l'absence de peur, mais la maîtrise d'elle.", author: "Napoléon Bonaparte" },
+    { text: "Un grand homme est toujours simple.", author: "Napoléon Bonaparte" },
+    { text: "L'imagination gouverne le monde.", author: "Napoléon Bonaparte" },
+    { text: "La vie, c'est un combat.", author: "Napoléon Bonaparte" },
+    { text: "Vouloir c'est pouvoir.", author: "Napoléon Bonaparte" },
+    { text: "La liberté est le premier des droits.", author: "Victor Hugo" },
+    { text: "Le seul vrai voyage, c'est de regarder avec d'autres yeux.", author: "Antoine de Saint-Exupéry" },
+    { text: "On ne voit bien qu'avec le cœur.", author: "Antoine de Saint-Exupéry" },
+    { text: "La liberté commence où les droits des autres commencent.", author: "Victor Hugo" },
+    { text: "L'avenir appartient à ceux qui croient en la beauté de leurs rêves.", author: "Eleanor Roosevelt" },
+    { text: "La vérité est toujours simple.", author: "Napoléon Bonaparte" },
+    { text: "Le génie est l'ennui de l'enfance.", author: "Victor Hugo" },
+    { text: "Aimer, c'est tout donner.", author: "Antoine de Saint-Exupéry" },
+    { text: "Il n'y a qu'un bonheur: aimer et être aimé.", author: "George Sand" },
+    { text: "La patience est amère, mais son fruit est doux.", author: "Aristote" },
+    { text: "Le monde est un livre, et ceux qui ne voyagent pas ne lisent qu'une page.", author: "Saint Augustin" },
+    { text: "La vie c'est ce qui arrive quand on a d'autres projets.", author: "John Lennon" },
+    { text: "Le plus grand faible des hommes, c'est l'amour de la vie.", author: "Montaigne" },
+    { text: "La raison est l'animal le plus sûr du monde.", author: "Pascal" }
+  ],
+
+  // 西班牙 20 条
+  es: [
+    { text: "La verdad es la luz que ilumina el camino.", author: "Miguel de Cervantes" },
+    { text: "El que persevera alcanza.", author: "Proverbio Español" },
+    { text: "La libertad es el bien más precioso.", author: "Simón Bolívar" },
+    { text: "El hombre es dueño de su destino.", author: "Miguel de Unamuno" },
+    { text: "La paciencia es la madre de la ciencia.", author: "Proverbio Español" },
+    { text: "No hay mal que por bien no venga.", author: "Proverbio Español" },
+    { text: "El que mucho abarca poco aprieta.", author: "Proverbio Español" },
+    { text: "La vida es sueño, y los sueños, sueños son.", author: "Pedro Calderón" },
+    { text: "El amor todo lo puede.", author: "Proverbio Español" },
+    { text: "La honestidad es el mejor camino.", author: "Simón Bolívar" },
+    { text: "El conocimiento es poder.", author: "Francis Bacon" },
+    { text: "El que ríe último ríe mejor.", author: "Proverbio Español" },
+    { text: "La esperanza es lo último que se pierde.", author: "Proverbio Español" },
+    { text: "El tiempo lo cura todo.", author: "Proverbio Español" },
+    { text: "El amor es la fuerza más grande del mundo.", author: "Proverbio Español" },
+    { text: "La fe mueve montañas.", author: "Proverbio Español" },
+    { text: "El trabajo hace al hombre libre.", author: "Proverbio Español" },
+    { text: "La amistad es el mejor regalo de la vida.", author: "Proverbio Español" },
+    { text: "El respeto al derecho ajeno es la paz.", author: "Benito Juárez" },
+    { text: "La educación es el arma más poderosa para cambiar el mundo.", author: "Nelson Mandela" }
+  ],
+
+  // 德国 20 条
+  de: [
+    { text: "Ich denke, also bin ich.", author: "René Descartes" },
+    { text: "Arbeit ist das beste Mittel, Menschen zu bilden.", author: "Johann Wolfgang von Goethe" },
+    { text: "Die Freiheit ist das höchste Gut.", author: "Friedrich Schiller" },
+    { text: "Wissen ist Macht.", author: "Francis Bacon" },
+    { text: "Der Mensch ist, was er macht.", author: "Johann Wolfgang von Goethe" },
+    { text: "Glück ist, wenn man sich selbst genügt.", author: "Friedrich Schiller" },
+    { text: "Die Hoffnung ist das Brot der Armen.", author: "Proverbio Alemán" },
+    { text: "Wer kämpft, kann verlieren. Wer nicht kämpft, hat schon verloren.", author: "Bertolt Brecht" },
+    { text: "Die Wahrheit ist die Kraft der Starken.", author: "Friedrich Nietzsche" },
+    { text: "Ohne Fleiß kein Preis.", author: "Proverbio Alemán" },
+    { text: "Alles wird gut.", author: "Proverbio Alemán" },
+    { text: "Einigkeit macht stark.", author: "Proverbio Alemán" },
+    { text: "Zeit ist Geld.", author: "Benjamin Franklin" },
+    { text: "Liebe ist alles.", author: "Proverbio Alemán" },
+    { text: "Der Glaube kann Berge versetzen.", author: "Proverbio Alemán" },
+    { text: "Die Arbeit macht frei.", author: "Proverbio Alemán" },
+    { text: "Der Mensch lebt nicht vom Brot allein.", author: "Bibel" },
+    { text: "Jeder Anfang ist schwer.", author: "Proverbio Alemán" },
+    { text: "Übung macht den Meister.", author: "Proverbio Alemán" },
+    { text: "Wer suchet, der findet.", author: "Proverbio Alemán" }
+  ],
+
+  // 日本 20 条
+  ja: [
+    { text: "努力する人は希望を語り、怠ける人は不満を語る。", author: "太宰治" },
+    { text: "人生は自転車に乗るようなもの。止まらなければ倒れない。", author: "野口英世" },
+    { text: "夢を持ち続けることが、未来を拓く力となる。", author: "福沢諭吉" },
+    { text: "天は自ら助くる者を助く。", author: "日本のことわざ" },
+    { text: "苦あれば楽あり。", author: "日本のことわざ" },
+    { text: "千里の道も一歩から。", author: "日本のことわざ" },
+    { text: "七転び八起き。", author: "日本のことわざ" },
+    { text: "人を信じよ、しかしその百倍も自らを信じよ。", author: "手塚治虫" },
+    { text: "今日の一歩が明日の道を作る。", author: "松下幸之助" },
+    { text: "失敗は成功のもと。", author: "日本のことわざ" },
+    { text: "石の上にも三年。", author: "日本のことわざ" },
+    { text: "情けは人のためならず。", author: "日本のことわざ" },
+    { text: "時は金なり。", author: "日本のことわざ" },
+    { text: "一期一会。", author: "日本のことわざ" },
+    { text: "因果応報。", author: "日本のことわざ" },
+    { text: "弱肉強食。", author: "日本のことわざ" },
+    { text: "自業自得。", author: "日本のことわざ" },
+    { text: "十人十色。", author: "日本のことわざ" },
+    { text: "笑う門には福来る。", author: "日本のことわざ" },
+    { text: "良薬は口に苦し。", author: "日本のことわざ" }
+  ],
+
+  // 韩国 20 条
+  ko: [
+    { text: "가장 큰 위기는 자신을 믿지 않는 것이다.", author: "안창호" },
+    { text: "꿈을 포기하지 마라. 그것은 너의 미래다.", author: "윤동주" },
+    { text: "하늘은 스스로 돕는 자를 돕는다.", author: "한국 속담" },
+    { text: "가는 말이 고와야 오는 말이 곱다.", author: "한국 속담" },
+    { text: "백지장도 맞들면 낫다.", author: "한국 속담" },
+    { text: "실패는 성공의 어머니이다.", author: "한국 속담" },
+    { text: "느리게 가는 것보다 멈추지 않는 것이 중요하다.", author: "안창호" },
+    { text: "자신을 알면 적을 이기고, 하늘을 알면 이긴다.", author: "세종대왕" },
+    { text: "배우지 않으면 알 수 없고, 알지 못하면 행할 수 없다.", author: "퇴계 이황" },
+    { text: "마음이 바르면 모든 것이 바르다.", author: "율곡 이이" },
+    { text: "시간은 금이다.", author: "한국 속담" },
+    { text: "어려운 일은 참고 기다리면 된다.", author: "한국 속담" },
+    { text: "친구는 제2의 자신이다.", author: "한국 속담" },
+    { text: "효도는 최선의 덕이다.", author: "한국 속담" },
+    { text: "배고픈 사람에게 쌀 한 말보다 씨앗 한 알이다.", author: "한국 속담" },
+    { text: "사람은 마음으로 아는 것이다.", author: "한국 속담" },
+    { text: "노력은 배신하지 않는다.", author: "한국 속담" },
+    { text: "꿈이 있는 자는 젊다.", author: "한국 속담" },
+    { text: "지혜는 경험에서 나온다.", author: "한국 속담" },
+    { text: "믿음은 모든 것을 이긴다.", author: "한국 속담" }
+  ],
+
+  // 俄罗斯 20 条
+  ru: [
+    { text: "Без труда не вытащишь и рыбку из пруда.", author: "Русская пословица" },
+    { text: "Человек рожден для счастья, как птица для полета.", author: "Максим Горький" },
+    { text: "Вера — это крылья души.", author: "Лев Толстой" },
+    { text: "Счастье в труде.", author: "Лев Толстой" },
+    { text: "Терпение и труд всё перетрут.", author: "Русская пословица" },
+    { text: "Кто верит, тот побеждает.", author: "Русская пословица" },
+    { text: "Жизнь даётся один раз.", author: "Николай Островский" },
+    { text: "Сила в правде.", author: "Александр Пушкин" },
+    { text: "Ум хорошо, а два лучше.", author: "Русская пословица" },
+    { text: "Великие цели делают великих людей.", author: "Максим Горький" },
+    { text: "Всякая работа хороша.", author: "Русская пословица" },
+    { text: "Дружба — великое благо.", author: "Русская пословица" },
+    { text: "Знание — сила.", author: "Русская пословица" },
+    { text: "Мир — величайшее благо.", author: "Русская пословица" },
+    { text: "Любовь — всё.", author: "Русская пословица" },
+    { text: "Нет ничего дороже родины.", author: "Русская пословица" },
+    { text: "Правда сильнее всего.", author: "Русская пословица" },
+    { text: "Смелость — мать победы.", author: "Русская пословица" },
+    { text: "Труд делает человека счастливым.", author: "Максим Горький" },
+    { text: "Вера в себя — первый шаг к успеху.", author: "Русская пословица" }
+  ],
+
+  // 葡萄牙 20 条
+  pt: [
+    { text: "A persistência é o caminho do êxito.", author: "Fernando Pessoa" },
+    { text: "O homem é o que faz, o resto é nada.", author: "Machado de Assis" },
+    { text: "A vida é curta, sonhos grandes.", author: "Proverbio Português" },
+    { text: "Quem quer faz, quem não quer diz.", author: "Proverbio Português" },
+    { text: "A esperança é a última que morre.", author: "Proverbio Português" },
+    { text: "Amor é tudo, tudo é amor.", author: "Proverbio Português" },
+    { text: "O tempo cura tudo.", author: "Proverbio Português" },
+    { text: "Quem semeia colhe.", author: "Proverbio Português" },
+    { text: "A verdade liberta o homem.", author: "Machado de Assis" },
+    { text: "A liberdade é um direito divino.", author: "Fernando Pessoa" },
+    { text: "O conhecimento é a chave do sucesso.", author: "Proverbio Português" },
+    { text: "A paciência é uma virtude.", author: "Proverbio Português" },
+    { text: "A amizade é um tesouro.", author: "Proverbio Português" },
+    { text: "O trabalho dignifica o homem.", author: "Proverbio Português" },
+    { text: "A fé move montanhas.", author: "Proverbio Português" },
+    { text: "O amor vence tudo.", author: "Proverbio Português" },
+    { text: "A vida é um presente.", author: "Proverbio Português" },
+    { text: "O respeito é a base de tudo.", author: "Proverbio Português" },
+    { text: "A humildade é a maior virtude.", author: "Proverbio Português" },
+    { text: "A sabedoria vem com a idade.", author: "Proverbio Português" }
+  ],
+
+  // 阿拉伯 20 条
+  ar: [
+    { text: "العلم يضيء طريق الحياة.", author: "جابر بن حيان" },
+    { text: "الصبر مفتاح الفرج.", author: "الأمام علي" },
+    { text: "العقل زينة للإنسان.", author: "الأمام علي" },
+    { text: "العمل هو سر النجاح.", author: "جابر بن حيان" },
+    { text: "الإخلاص هو أساس كل عمل.", author: "الأمام علي" },
+    { text: "المعرفة قوة لا تُقهر.", author: "الفرابي" },
+    { text: "الإنسان بالعمل يُكرم.", author: "الأمام علي" },
+    { text: "الوقت ثمرة الحياة.", author: "الفرابي" },
+    { text: "الصدق هو أسمى أخلاق.", author: "الأمام علي" },
+    { text: "العلم في الصغر كالنقش في الحجر.", author: "الأمام علي" },
+    { text: "الحرية هي روح الحياة.", author: "الأمام علي" },
+    { text: "الأمانة هي أعلى ركن.", author: "الأمام علي" },
+    { text: "العدل هو أساس الحكم.", author: "الأمام علي" },
+    { text: "الشجاعة هي رأس الأمور.", author: "الأمام علي" },
+    { text: "الجمال في العقل.", author: "الأمام علي" },
+    { text: "العلم يرفع المنازل.", author: "الفرابي" },
+    { text: "العمل يبني الأمم.", author: "جابر بن حيان" },
+    { text: "الإخلاص ينجح الأعمال.", author: "الأمام علي" },
+    { text: "الصديق هو الكفيف.", author: "الأمام علي" },
+    { text: "العقل هو السلاح الأقوى.", author: "الفرابي" }
+  ]
+}
+
+let currentLang = 'zh'
+
+function initLang() {
+  const b = navigator.language || 'zh'
+  const map = {zh:'zh',en:'en',fr:'fr',es:'es',de:'de',ja:'ja',ko:'ko',ru:'ru',pt:'pt',ar:'ar'}
+  for(const k in map){if(b.startsWith(k)){currentLang=map[k];break}}
+  updateUI()
+  generateQuote()
+}
+
+function updateUI(){
+  const t=i18n[currentLang]
+  document.getElementById('page-title').innerText=t.pageTitle
+  document.getElementById('generate-btn').innerText=t.btnText
+  if(currentLang==='ar'){
+    document.body.dir='rtl'
+    document.querySelector('.quote-box').style.borderLeft='none'
+    document.querySelector('.quote-box').style.borderRight='4px solid #667eea'
+  }else{
+    document.body.dir='ltr'
+    document.querySelector('.quote-box').style.borderLeft='4px solid #667eea'
+    document.querySelector('.quote-box').style.borderRight='none'
+  }
+}
+
+function switchLang(lang){
+  currentLang=lang
+  updateUI()
+  generateQuote()
+  document.querySelectorAll('.lang-btn').forEach(b=>b.classList.remove('active'))
+  document.querySelector(`.lang-btn[onclick="switchLang('${lang}')"]`).classList.add('active')
+}
+
+function generateQuote(){
+  const list=quotes[currentLang]||quotes.zh
+  const r=Math.floor(Math.random()*list.length)
+  document.getElementById('quote-text').innerText=list[r].text
+  document.getElementById('quote-author').innerText='— '+list[r].author
+}
+
+window.onload=initLang
+</script>
 </body>
 </html>
